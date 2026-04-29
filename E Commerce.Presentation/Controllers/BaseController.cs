@@ -15,10 +15,10 @@ namespace E_Commerce.Presentation.Controllers
     [Route("api/controller")]
     public class BaseController : Controller
     {
-        protected IActionResult HandelResult(Result result)
+        protected IActionResult HandlResult(Result result)
         {
             
-            if (result.isSucess)
+            if (result.IsSuccess)
             {
                 return NoContent();
             }
@@ -28,18 +28,22 @@ namespace E_Commerce.Presentation.Controllers
             }
         }
 
-        protected ActionResult<T> HandleResult<T>(Result<T> result)
+        protected ActionResult<T> HandlResult<T>(Result<T> result)
         {
-            if (result.isSucess)
+            if (result.IsSuccess)
             {
-                return result.ok(T);
+                return Ok(result);
+            }
+            else
+            {
+                return HandleProblem(result.Errors);
             }
         }
         protected ActionResult HandleProblem (IReadOnlyList <Error> error)
         {
            if (error.Count==0)
             {
-                return Problem();
+                return Problem(statusCode: StatusCodes.Status500InternalServerError);
             }
             if (error.All(a => a.errorType==ErrorType.Validation))
             {
@@ -53,7 +57,7 @@ namespace E_Commerce.Presentation.Controllers
 
         private ActionResult HandleSingleProblem(Error error)
         {
-            return Problem(error.Code,error.Description,type : error.errorType.ToString(),statusCode:MapErrorTypeToStatuscode(error.errorType));
+            return Problem( error.Code,error.Description,type : error.errorType.ToString(),statusCode:MapErrorTypeToStatuscode(error.errorType));
         }
 
         private int MapErrorTypeToStatuscode(ErrorType errorType)

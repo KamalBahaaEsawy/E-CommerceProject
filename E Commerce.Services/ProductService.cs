@@ -4,6 +4,7 @@ using E_Commerce.Domain.Entites;
 using E_Commerce.Services.Specifications;
 using E_Commerce.ServicesAbstraction;
 using E_Commerce.Shared;
+using E_Commerce.Shared.ComminResult;
 using E_Commerce.Shared.DTOs;
 using System;
 using System.Collections.Generic;
@@ -40,11 +41,19 @@ namespace E_Commerce.Services
             return  _mapper.Map<IEnumerable<TypeDto>>(alltybe);
         }
 
-        public async Task<ProductsDto> GetById(int id)
+        public async Task<Result<ProductsDto>> GetById(int id)
         {
             var spec = new ProductWithTybeAndBrandSpecifications(id);
+
             var product =await _unitOfWork.genericRebository<Product,int>().GetById(spec);
-            return _mapper.Map<ProductsDto>(product);
+            if (product is not null)
+            {
+                return _mapper.Map<ProductsDto>(product);
+            }
+            else
+            {
+                return Error.NotFound();
+            }   
         }
     }
 }

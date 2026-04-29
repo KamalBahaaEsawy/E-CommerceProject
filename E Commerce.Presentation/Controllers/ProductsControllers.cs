@@ -11,9 +11,8 @@ using System.Threading.Tasks;
 
 namespace E_Commerce.Presentation.Controllers
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class ProductsControllers(IProductService _productService) : ControllerBase
+    
+    public class ProductsControllers(IProductService _productService) : BaseController
     {
         [HttpGet]
         public async Task<ActionResult<PagninatedResult<ProductsDto>>> GetAllProductAysnc([FromQuery] ProductQueryParams productQuery)
@@ -26,8 +25,8 @@ namespace E_Commerce.Presentation.Controllers
         [RedisCacheAttribute]
         public async Task<ActionResult<ProductsDto>> GetProductByIdAysnc(int id)
         {
-            var product = await _productService.GetById(id);
-            return Ok(product);
+            var result = await _productService.GetById(id);
+            return HandlResult<ProductsDto>(result);
         }
 
         [HttpGet("brands")]

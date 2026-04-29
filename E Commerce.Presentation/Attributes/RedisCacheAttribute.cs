@@ -13,35 +13,32 @@ namespace E_Commerce.Presentation.Attributes
 {
 
 
-    public class RedisCacheAttribute(int _timespqn = 5) : ActionFilterAttribute
+    public class RedisCacheAttribute(int data =5) : ActionFilterAttribute
     {
         public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-            var service = context.HttpContext.RequestServices.GetRequiredService<ICascheServices>();
-            var key = CreateKey(context.HttpContext);
-            var result =await service.GetCascheAysnc(key);
-            if (result is not null)
+            var Service = context.HttpContext.RequestServices.GetRequiredService<ICascheServices>();
+            var Key = CreateKey(context.HttpContext);
+            var value =await Service.GetCascheAysnc(Key);
+            if (value is not null)
             {
-                context.Result= new ContentResult { Content=result,StatusCode=StatusCodes.Status200OK,ContentType="application/json"};
+                context.Result = new ContentResult { Content= value,StatusCode=StatusCodes.Status200OK,ContentType= "aplecation/json" };
                 return;
             }
-            var b = await next.Invoke();
-            if (b.Result is  OkObjectResult result1)
+            var result =await next.Invoke();
+            if (result.Result is OkObjectResult ok)
             {
-               await service.SetCascheAsync(key, result1, TimeSpan.FromMinutes(_timespqn));
+               await Service.SetCascheAsync(Key, ok.Value!, TimeSpan.FromHours(data));
             }
 
-
         }
-
-        private string CreateKey(HttpContext http)
+        private string CreateKey (HttpContext context)
         {
             StringBuilder sb = new StringBuilder();
-            var Path = http.Request.Path;
-            sb.Append(Path);
-            foreach (var item in http.Request.Query.OrderBy(p => p.Key))
+            sb.Append(context.Request.Path);
+            foreach (var a in context.Request.Query.OrderBy(x => x.Key))
             {
-                sb.Append($"|{item.Key}-{item.Value}");
+                sb.Append($"{a.Key}-{a.Value}");
             }
             return sb.ToString();
         }
